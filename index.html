@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MapRoulette Tag Challenge Generator</title>
+  <meta name="description" content="Turn an Overpass query into a MapRoulette tag fix challenge file, right in your browser.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>MapRoulette Tag Challenge Generator</h1>
+      <p>
+        Turn an Overpass query into the file MapRoulette needs for a
+        <a href="https://learn.maproulette.org/en-US/documentation/tag-fix-challenges/">tag fix challenge</a>.
+        Everything runs in your browser.
+      </p>
+    </header>
+
+    <form id="generator" novalidate>
+      <section>
+        <h2><span class="step">1</span> Which elements?</h2>
+        <label for="query">Overpass query, as you'd write it in Overpass Turbo</label>
+        <textarea id="query" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <p class="hint">
+          <code>{{geocodeArea:…}}</code>, <code>{{geocodeBbox:…}}</code>, <code>{{geocodeId:…}}</code>,
+          <code>{{geocodeCoords:…}}</code> and <code>{{date:…}}</code> work. <code>{{bbox}}</code> doesn't, since there's no map.
+          End with <code>out geom;</code> (or <code>out center;</code>) so each task has a location.
+        </p>
+
+        <details id="server-settings">
+          <summary>Overpass server</summary>
+          <label for="endpoint">Interpreter URL</label>
+          <input id="endpoint" type="url" list="endpoints" spellcheck="false" autocomplete="off">
+          <datalist id="endpoints">
+            <option value="https://overpass-api.de/api/interpreter"></option>
+            <option value="https://overpass.private.coffee/api/interpreter"></option>
+            <option value="https://maps.mail.ru/osm/tools/overpass/api/interpreter"></option>
+          </datalist>
+          <p class="hint">Kept in this browser only. The server has to allow cross-origin requests.</p>
+        </details>
+      </section>
+
+      <section>
+        <h2><span class="step">2</span> What tag change?</h2>
+        <div id="tag-rows"></div>
+        <button type="button" id="add-tag" class="secondary">+ Add another tag</button>
+        <p class="hint">
+          The value is only the suggestion. Mappers can edit it before approving, so for a yes/no
+          question propose the likelier answer and explain the alternative in your challenge instructions.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="step">3</span> Generate</h2>
+        <label class="checkbox">
+          <input type="checkbox" id="record-separator" checked>
+          Start each line with an RFC 7464 record separator (recommended by MapRoulette)
+        </label>
+        <div class="actions">
+          <button type="submit" id="generate">Generate challenge file</button>
+          <button type="button" id="cancel" class="secondary" hidden>Cancel</button>
+        </div>
+        <ul id="status" role="status" aria-live="polite"></ul>
+      </section>
+    </form>
+
+    <section id="result" hidden>
+      <h2>Result</h2>
+      <p id="summary"></p>
+      <ul id="notes"></ul>
+      <div class="actions">
+        <a id="download" class="button" download="tag-fix-challenge.geojson">Download challenge file</a>
+      </div>
+      <p class="hint">
+        In MapRoulette, create a challenge, choose to upload a local GeoJSON file as the data source, and pick this file.
+        MapRoulette re-checks each element against live OSM data when a mapper opens the task.
+      </p>
+
+      <details>
+        <summary>Tasks <span id="table-note"></span></summary>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Element</th><th>Name</th><th>Proposed change</th></tr></thead>
+            <tbody id="task-table"></tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>First task, as written to the file</summary>
+        <pre id="sample"></pre>
+      </details>
+      <details>
+        <summary>Query sent to Overpass</summary>
+        <pre id="sent-query"></pre>
+      </details>
+    </section>
+
+    <footer>
+      <p>
+        Geocoding by <a href="https://nominatim.openstreetmap.org/">Nominatim</a>, data ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+        Uses <a href="https://github.com/tyrasd/osmtogeojson">osmtogeojson</a>.
+      </p>
+    </footer>
+  </main>
+
+  <template id="tag-row">
+    <div class="tag-row">
+      <select class="tag-action" aria-label="Action">
+        <option value="set">Set</option>
+        <option value="remove">Remove</option>
+      </select>
+      <input class="tag-key" type="text" placeholder="key" aria-label="Tag key" spellcheck="false" autocomplete="off" autocapitalize="off">
+      <span class="equals" aria-hidden="true">=</span>
+      <input class="tag-value" type="text" placeholder="value" aria-label="Tag value" spellcheck="false" autocomplete="off" autocapitalize="off">
+      <button type="button" class="delete-tag secondary" aria-label="Delete this row" title="Delete this row">×</button>
+    </div>
+  </template>
+
+  <script src="vendor/osmtogeojson.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "mr-tag-challenge-generator",
+  "private": true,
+  "type": "module",
+  "description": "Web page that turns an Overpass query into a MapRoulette tag fix challenge file",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test"
+  }
+}
