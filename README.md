@@ -55,3 +55,8 @@ the tests; `js/app.js` wires them to the page. `vendor/osmtogeojson.js` is
 handles geometry, including multipolygons.
 
 Any static host works, such as GitHub Pages serving the repository root.
+
+## License
+
+[MIT](LICENSE). The bundled osmtogeojson is also MIT, with its own
+[licence text](vendor/osmtogeojson.LICENSE).
